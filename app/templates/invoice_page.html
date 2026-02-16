@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ result.invoice_id }} - Billing System{% endblock %}
+
+{% block content %}
+<div class="alert alert-success">✅ Invoice #{{ result.invoice_id }} generated successfully! Email will be sent in the
+    background.</div>
+
+<div class="card">
+    <h2>🧾 Invoice #{{ result.invoice_id }}</h2>
+    <table>
+        <tr>
+            <td><strong>Customer Email</strong></td>
+            <td>{{ result.customer_email }}</td>
+        </tr>
+        <tr>
+            <td><strong>Date & Time</strong></td>
+            <td>{{ result.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>📦 Items</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th class="text-right">Unit Price (₹)</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Tax %</th>
+                <th class="text-right">Line Total (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in result.items %}
+            <tr>
+                <td>{{ item.product_id }}</td>
+                <td>{{ item.product_name }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.tax_percentage) }}%</td>
+                <td class="text-right">{{ "%.2f"|format(item.line_total_with_tax) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>💰 Totals</h2>
+    <table>
+        <tr>
+            <td>Total (before tax)</td>
+            <td class="text-right">₹{{ "%.2f"|format(result.total_price_without_tax) }}</td>
+        </tr>
+        <tr>
+            <td>Total Tax</td>
+            <td class="text-right">₹{{ "%.2f"|format(result.total_tax) }}</td>
+        </tr>
+        <tr class="totals-row">
+            <td><strong>Grand Total (with tax)</strong></td>
+            <td class="text-right"><strong>₹{{ "%.2f"|format(result.total_price_with_tax) }}</strong></td>
+        </tr>
+        <tr>
+            <td>Amount Paid</td>
+            <td class="text-right">₹{{ "%.2f"|format(result.amount_paid) }}</td>
+        </tr>
+        <tr class="totals-row">
+            <td><strong>Change to Return</strong></td>
+            <td class="text-right"><strong>₹{{ "%.2f"|format(result.change_to_return) }}</strong></td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>💵 Balance Denominations</h2>
+    {% if result.change_breakdown %}
+    <table>
+        <thead>
+            <tr>
+                <th>Denomination (₹)</th>
+                <th class="text-center">Count Given</th>
+                <th class="text-right">Subtotal (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cd in result.change_breakdown %}
+            <tr>
+                <td>₹{{ cd.denomination_value }}</td>
+                <td class="text-center">{{ cd.count_given }}</td>
+                <td class="text-right">₹{{ cd.denomination_value * cd.count_given }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No change to return.</p>
+    {% endif %}
+
+    {% if result.unfulfilled_change > 0 %}
+    <div class="alert alert-error" style="margin-top: 12px;">
+        ⚠️ Unable to provide exact change. Remaining unfulfilled: <strong>₹{{ "%.2f"|format(result.unfulfilled_change)
+            }}</strong>
+    </div>
+    {% endif %}
+</div>
+
+<div class="btn-group">
+    <a href="/billing" class="btn btn-primary">🆕 Create New Bill</a>
+    <a href="/customers/{{ result.customer_email }}/purchases" class="btn btn-secondary">📋 View Purchase History</a>
+</div>
+{% endblock %}

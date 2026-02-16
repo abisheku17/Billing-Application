@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Purchases for {{ email }} - Billing System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 20px; font-size: 1.4rem;">📋 Purchases for {{ email }}</h1>
+
+{% if not customer_found %}
+<div class="alert alert-error">No customer found with email <strong>{{ email }}</strong>.</div>
+{% elif invoices|length == 0 %}
+<div class="alert alert-info">No purchases found for this customer.</div>
+{% else %}
+<div class="card">
+    <h2>Purchase History ({{ invoices|length }} invoice{{ 's' if invoices|length > 1 else '' }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Date</th>
+                <th class="text-right">Total (₹)</th>
+                <th class="text-center">Email Sent</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in invoices %}
+            <tr>
+                <td><strong>#{{ inv.id }}</strong></td>
+                <td>{{ inv.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td class="text-right">₹{{ "%.2f"|format(inv.total_price_with_tax) }}</td>
+                <td class="text-center">
+                    {% if inv.email_sent %}
+                    <span class="badge badge-success">Sent</span>
+                    {% else %}
+                    <span class="badge badge-warning">Pending</span>
+                    {% endif %}
+                </td>
+                <td class="text-center">
+                    <a href="/invoices/{{ inv.id }}" class="btn btn-primary"
+                        style="padding: 5px 12px; font-size: 0.85rem;">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="btn-group">
+    <a href="/billing" class="btn btn-primary">🆕 Create New Bill</a>
+</div>
+{% endblock %}

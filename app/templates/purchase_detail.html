@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Invoice Details - Billing System{% endblock %}
+
+{% block content %}
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+<div class="btn-group">
+    <a href="/billing" class="btn btn-primary">Go to Billing</a>
+</div>
+{% else %}
+
+<h1 style="margin-bottom: 20px; font-size: 1.4rem;">🧾 Invoice #{{ invoice.id }} — Details</h1>
+
+<div class="card">
+    <h2>Invoice Info</h2>
+    <table>
+        <tr>
+            <td><strong>Invoice ID</strong></td>
+            <td>#{{ invoice.id }}</td>
+        </tr>
+        <tr>
+            <td><strong>Customer Email</strong></td>
+            <td>{{ invoice.customer.email }}</td>
+        </tr>
+        <tr>
+            <td><strong>Date</strong></td>
+            <td>{{ invoice.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        <tr>
+            <td><strong>Email Status</strong></td>
+            <td>
+                {% if invoice.email_sent %}
+                <span class="badge badge-success">Sent{% if invoice.email_sent_at %} at {{
+                    invoice.email_sent_at.strftime('%H:%M:%S') }}{% endif %}</span>
+                {% else %}
+                <span class="badge badge-warning">Pending</span>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>📦 Items Purchased</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th class="text-right">Unit Price (₹)</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Tax %</th>
+                <th class="text-right">Line Tax (₹)</th>
+                <th class="text-right">Line Total (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items %}
+            <tr>
+                <td>{{ item.product.product_id }}</td>
+                <td>{{ item.product.name }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.tax_percentage) }}%</td>
+                <td class="text-right">₹{{ "%.2f"|format(item.line_tax) }}</td>
+                <td class="text-right">₹{{ "%.2f"|format(item.line_total_with_tax) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>💰 Totals</h2>
+    <table>
+        <tr>
+            <td>Total (before tax)</td>
+            <td class="text-right">₹{{ "%.2f"|format(invoice.total_price_without_tax) }}</td>
+        </tr>
+        <tr>
+            <td>Total Tax</td>
+            <td class="text-right">₹{{ "%.2f"|format(invoice.total_tax) }}</td>
+        </tr>
+        <tr class="totals-row">
+            <td><strong>Grand Total</strong></td>
+            <td class="text-right"><strong>₹{{ "%.2f"|format(invoice.total_price_with_tax) }}</strong></td>
+        </tr>
+        <tr>
+            <td>Amount Paid</td>
+            <td class="text-right">₹{{ "%.2f"|format(invoice.amount_paid_by_customer) }}</td>
+        </tr>
+        <tr class="totals-row">
+            <td><strong>Change Returned</strong></td>
+            <td class="text-right"><strong>₹{{ "%.2f"|format(invoice.change_to_return) }}</strong></td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>💵 Change Denominations</h2>
+    {% if invoice.change_denominations|length > 0 %}
+    <table>
+        <thead>
+            <tr>
+                <th>Denomination (₹)</th>
+                <th class="text-center">Count Given</th>
+                <th class="text-right">Subtotal (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cd in invoice.change_denominations %}
+            <tr>
+                <td>₹{{ cd.denomination_value }}</td>
+                <td class="text-center">{{ cd.count_given }}</td>
+                <td class="text-right">₹{{ cd.denomination_value * cd.count_given }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No change was given.</p>
+    {% endif %}
+</div>
+
+<div class="btn-group">
+    <a href="/customers/{{ invoice.customer.email }}/purchases" class="btn btn-secondary">⬅ Back to Purchases</a>
+    <a href="/billing" class="btn btn-primary">🆕 Create New Bill</a>
+</div>
+
+{% endif %}
+{% endblock %}
